@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KAM Portal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#F1F5F9;color:#1e293b}
+header{flex-wrap:wrap;background:#123B72;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #F5C542;gap:8px}
+header b{font-size:18px}header small{display:block;opacity:.8}main{max-width:900px;margin:auto;padding:12px}
+.card{background:#fff;border-radius:10px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0001}
+input,select,textarea{width:100%;padding:10px;margin:4px 0 10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
+button{background:#123B72;color:#fff;border:0;border-radius:8px;padding:10px 14px;font:inherit;margin:3px;cursor:pointer}
+button.y{background:#F5C542;color:#123B72}button.r{background:#b91c1c}button:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.grid .card{margin:0;text-align:center;cursor:pointer}.grid b{display:block;font-size:24px;color:#123B72}
+.row{cursor:pointer}.tag{font-size:12px;background:#e2e8f0;border-radius:20px;padding:2px 8px;margin-right:4px}.late{background:#fee2e2;color:#b91c1c}
+img{max-width:100%;border-radius:8px;margin-top:8px}p{white-space:pre-wrap;overflow-wrap:anywhere}
+#msg{position:fixed;bottom:12px;left:12px;right:12px;background:#1e293b;color:#fff;padding:12px;border-radius:8px;display:none;z-index:9}
+</style></head><body>
+<header><div><b>KAM Portal</b><small>Retail Operations Management</small></div><div id="top"></div></header>
+<main id="app"></main><div id="msg"></div>
+<script>
+// ===== এখানে আপনার Apps Script Web App লিংক বসান (শেষে /exec থাকবে) =====
+var API_URL='https://script.google.com/macros/s/AKfycbw-tT3eibU3g76VIpBQrhInW_4Gsg4bvVMEWg_u4u0mmajF4huBJD7pmBTZR1rLEuT0Ng/exec';
+var T={
+en:{login:'Login',user:'Username',pass:'Password',out:'Logout',nu:'New issue',admin:'Manage',back:'Back',all:'Total',new:'New',in_review:'In Review',in_progress:'In Progress',resolved:'Resolved',approved:'Approved',rejected:'Rejected',on_hold:'On Hold',cancelled:'Cancelled',reopened:'Reopened',overdue:'Overdue',critical:'Critical',high:'High',medium:'Medium',low:'Low',reporter:'Reporter name',cat:'Category',title:'Problem title',desc:'Description',pri:'Priority',photo:'Photos (max 3)',send:'Submit',note:'Comment / reason / solution',comment:'Comment',review:'Review',start:'Start work',hold:'Hold',resolve:'Submit solution',approve:'Approve',reject:'Reject',reopen:'Reopen',cancel:'Cancel issue',resubmit:'Correct and resubmit',search:'Search',none:'No issues',addKam:'Add KAM',addShop:'Add shop',name:'Name',code:'Shop code',assign:'Change KAM',save:'Save',newpass:'New password',off:'Deactivate',on:'Activate',users:'Users',view:'Show photos',hist:'History',done:'Saved'},
+bn:{login:'লগইন',user:'ইউজারনেম',pass:'পাসওয়ার্ড',out:'লগআউট',nu:'নতুন সমস্যা',admin:'পরিচালনা',back:'ফিরে যান',all:'মোট',new:'নতুন',in_review:'যাচাই চলছে',in_progress:'কাজ চলছে',resolved:'সমাধান হয়েছে',approved:'অনুমোদিত',rejected:'প্রত্যাখ্যাত',on_hold:'স্থগিত',cancelled:'বাতিল',reopened:'পুনরায় খোলা',overdue:'সময় পার',critical:'জরুরি',high:'উচ্চ',medium:'মাঝারি',low:'কম',reporter:'রিপোর্টকারীর নাম',cat:'ক্যাটাগরি',title:'সমস্যার শিরোনাম',desc:'বিস্তারিত',pri:'গুরুত্ব',photo:'ছবি (সর্বোচ্চ ৩টি)',send:'জমা দিন',note:'মন্তব্য / কারণ / সমাধান',comment:'মন্তব্য',review:'যাচাই করুন',start:'কাজ শুরু',hold:'স্থগিত',resolve:'সমাধান জমা',approve:'অনুমোদন',reject:'প্রত্যাখ্যান',reopen:'আবার খুলুন',cancel:'বাতিল করুন',resubmit:'সংশোধন করে পাঠান',search:'খুঁজুন',none:'কোনো সমস্যা নেই',addKam:'KAM যোগ করুন',addShop:'দোকান যোগ করুন',name:'নাম',code:'দোকানের কোড',assign:'KAM পরিবর্তন',save:'সেভ',newpass:'নতুন পাসওয়ার্ড',off:'বন্ধ করুন',on:'চালু করুন',users:'ইউজার',view:'ছবি দেখুন',hist:'ইতিহাস',done:'সেভ হয়েছে'}};
+var CATS=[['Product Shortage','পণ্যের ঘাটতি'],['Supplier / PO Issue','সরবরাহকারী / পিও'],['Delivery / TR Issue','ডেলিভারি / টিআর'],['Inventory Management','ইনভেন্টরি'],['POS / Software Issue','পিওএস / সফটওয়্যার'],['Manpower Issue','জনবল'],['Maintenance / Equipment','রক্ষণাবেক্ষণ / যন্ত্রপাতি'],['Electricity / Internet','বিদ্যুৎ / ইন্টারনেট'],['Perishable Product Issue','পচনশীল পণ্য'],['Sales & Promotion','বিক্রয় ও প্রচারণা'],['Customer Complaint','গ্রাহক অভিযোগ'],['Cash / Accounts','ক্যাশ / হিসাব'],['Other Issues','অন্যান্য']];
+Object.assign(T.en,{tasks:'Tasks',newTask:'Give a task',shop:'Shop',ttitle:'Task',details:'Details',due:'Last date',open:'Open',done:'Done',approvedT:'Approved',done_:'I have done it',back_:'Send back',wa:'Send on WhatsApp',copy:'Copy link',noTask:'No tasks'});
+Object.assign(T.bn,{tasks:'কাজ (টাস্ক)',newTask:'নতুন কাজ দিন',shop:'দোকান',ttitle:'কাজ',details:'বিস্তারিত',due:'শেষ তারিখ',open:'বাকি',done:'সম্পন্ন',done_:'কাজ শেষ করেছি',back_:'ফেরত পাঠান',wa:'WhatsApp-এ পাঠান',copy:'লিংক কপি',noTask:'কোনো কাজ নেই'});
+// A shared link looks like  https://your-site/?task=TASK-0001  (login is still required)
+var linkTask=new URLSearchParams(location.search).get('task');
+Object.assign(T.en,{mgr:'Shop managers',newShop:'Add new shop and manager',newMgr:'New manager for an existing shop',mname:'Manager name',smTab:'Shop Manager',kamTab:'KAM / Admin',oldOff:'The old manager login will be switched off'});
+Object.assign(T.bn,{mgr:'দোকান ম্যানেজার',newShop:'নতুন দোকান ও ম্যানেজার যোগ করুন',newMgr:'পুরোনো দোকানে নতুন ম্যানেজার',mname:'ম্যানেজারের নাম',smTab:'দোকান ম্যানেজার',kamTab:'KAM / অ্যাডমিন',oldOff:'আগের ম্যানেজারের লগইন বন্ধ হয়ে যাবে'});
+Object.assign(T.en,{chpw:'Change password',curpw:'Current password',pw2:'Type the new password again',mismatch:'The two new passwords do not match'});
+Object.assign(T.bn,{chpw:'পাসওয়ার্ড বদলান',curpw:'বর্তমান পাসওয়ার্ড',pw2:'নতুন পাসওয়ার্ড আবার লিখুন',mismatch:'নতুন পাসওয়ার্ড দুটো মিলছে না'});
+var loginType='store';
+var lang='bn',token='',D=null,filter='all',q='',busy=false,current=null;
+function t(k){return T[lang][k]||k}
+function cat(n){return (CATS[n-1]||['',''])[lang==='bn'?1:0]}
+function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function $(id){return document.getElementById(id)}
+function val(id){return $(id).value}
+function say(m){var x=$('msg');x.textContent=m;x.style.display='block';clearTimeout(say.h);say.h=setTimeout(function(){x.style.display='none'},4000)}
+function call(a,d,ok){
+  if(busy)return;busy=true;document.body.style.cursor='wait';
+  var end=function(){busy=false;document.body.style.cursor=''};
+  if(API_URL.indexOf('https://')!==0){end();say('index.html ফাইলে API_URL বসানো হয়নি');return}
+  // text/plain avoids a CORS preflight, which Apps Script cannot answer.
+  fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:a,token:token,data:d})})
+  .then(function(r){return r.json()})
+  .then(function(x){end();
+    if(x.ok)return ok(x.result);
+    if(x.error.indexOf('SESSION')>=0){token='';D=null;loginView()}else say(x.error.replace(/^Error: /,''))})
+  .catch(function(){end();say('সার্ভারে সংযোগ হয়নি। API_URL ও Deploy সেটিং দেখুন')});
+}
+function btn(label,fn,cls){return '<button class="'+(cls||'')+'" onclick="'+fn+'">'+e(label)+'</button>'}
+function field(id,label,type){return '<label>'+e(label)+'</label><input id="'+id+'" type="'+(type||'text')+'">'}
+function select(id,label,opts,sel){return '<label>'+e(label)+'</label><select id="'+id+'">'+opts.map(function(o){return '<option value="'+e(o[0])+'"'+(o[0]==sel?' selected':'')+'>'+e(o[1])+'</option>'}).join('')+'</select>'}
+function top_(){$('top').innerHTML=btn(lang==='bn'?'EN':'বাংলা','toggle()','y')+(D?btn(t('chpw'),'pwForm()')+btn(t('out'),'logout()'):'')}
+function toggle(){lang=lang==='bn'?'en':'bn';if(!D)loginView();else home()}
+function logout(){token='';D=null;loginView()}
+function loginView(){top_();var s=loginType==='store';
+  $('app').innerHTML='<div class="card">'+btn(t('smTab'),"loginType='store';loginView()",s?'y':'')+btn(t('kamTab'),"loginType='kam';loginView()",s?'':'y')
+  +'<h3>'+e(t(s?'smTab':'kamTab'))+' '+e(t('login'))+'</h3>'+field('u',t('user'))+field('p',t('pass'),'password')+btn(t('login'),'login()')+'</div>'}
+function login(){call('login',{username:val('u'),password:val('p'),type:loginType},function(r){token=r.token;load()})}
+function pwForm(){
+  $('app').innerHTML=btn(t('back'),'home()')+'<div class="card"><h3>'+e(t('chpw'))+'</h3>'+field('cp',t('curpw'),'password')+field('p1',t('newpass'),'password')+field('p2',t('pw2'),'password')+btn(t('save'),'changePw()','y')+'</div>';
+}
+function changePw(){
+  if(val('p1')!==val('p2'))return say(t('mismatch'));
+  call('changePassword',{current:val('cp'),password:val('p1')},function(){say(t('done'));home()});
+}
+function team(){
+  var h=btn(t('back'),'home()');
+  h+='<div class="card"><b>'+e(t('newShop'))+'</b><br>'+field('sc',t('code'))+field('sn',t('name'))+field('su',t('user'))+field('sp',t('pass'),'password')+btn(t('save'),"teamSave('addShop',{code:val('sc'),name:val('sn'),username:val('su'),password:val('sp')})",'y')+'</div>';
+  h+='<div class="card"><b>'+e(t('newMgr'))+'</b><br><small>'+e(t('oldOff'))+'</small><br>'+select('ms',t('shop'),D.myShops.map(function(s){return [s.code,s.code+' - '+s.name+(s.manager?' ('+s.manager+')':'')]}))+field('mn',t('mname'))+field('mu',t('user'))+field('mp',t('pass'),'password')+btn(t('save'),"teamSave('addManager',{shop:val('ms'),name:val('mn'),username:val('mu'),password:val('mp')})")+'</div>';
+  $('app').innerHTML=h;
+}
+function teamSave(a,d){call(a,d,function(){say(t('done'));call('data',{},function(r){D=r;team()})})}
+function load(){call('data',{},function(r){D=r;top_();
+  if(linkTask){var id=linkTask;linkTask=null;if(D.tasks.some(function(k){return k.id===id}))return task(id);say(id+': '+t('noTask'))}
+  home()})}
+function findTask(id){return D.tasks.filter(function(k){return k.id===id})[0]}
+function taskList(){
+  var h=btn(t('back'),'home()');
+  if(D.user.role!=='store')h+=btn('+ '+t('newTask'),'taskForm()','y');
+  h+=D.tasks.map(function(k){return '<div class="card row" data-id="'+e(k.id)+'" onclick="task(this.dataset.id)"><small>'+e(k.id)+' · '+e(k.shopName)+'</small><br><b>'+e(k.title)+'</b><br><span class="tag">'+e(t(k.status))+'</span><span class="tag">'+e(t('due'))+': '+e(k.due)+'</span></div>'}).join('')||'<div class="card">'+e(t('noTask'))+'</div>';
+  $('app').innerHTML=h;
+}
+function taskForm(){
+  $('app').innerHTML=btn(t('back'),'taskList()')+'<div class="card">'+select('ts',t('shop'),D.myShops.map(function(s){return [s.code,s.code+' - '+s.name]}))+field('tt',t('ttitle'))+'<label>'+e(t('details'))+'</label><textarea id="td" rows="4"></textarea>'+field('tu',t('due'),'date')+btn(t('send'),'addTask()','y')+'</div>';
+}
+function addTask(){call('addTask',{shop:val('ts'),title:val('tt'),details:val('td'),due:val('tu')},function(id){call('data',{},function(r){D=r;task(id)})})}
+function taskLink(id){return location.origin+location.pathname+'?task='+id}
+function task(id){
+  var k=findTask(id),store=D.user.role==='store';if(!k)return taskList();
+  var h=btn(t('back'),'taskList()')+'<div class="card" id="tk" data-id="'+e(k.id)+'"><small>'+e(k.id)+' · '+e(k.shopName)+'</small><h3>'+e(k.title)+'</h3><span class="tag">'+e(t(k.status))+'</span><span class="tag">'+e(t('due'))+': '+e(k.due)+'</span><p>'+e(k.details)+'</p>'+(k.note?'<p><small>'+e(t('note'))+':</small><br>'+e(k.note)+'</p>':'')+'</div>';
+  var b='';
+  if(store&&k.status==='open')b+=btn(t('done_'),"taskAct('done')",'y');
+  if(!store&&k.status==='done')b+=btn(t('approve'),"taskAct('approve')",'y')+btn(t('back_'),"taskAct('back')",'r');
+  if(!store&&k.status==='open')b+=btn(t('cancel'),"taskAct('cancel')",'r');
+  if(b)h+='<div class="card"><textarea id="no" rows="3" placeholder="'+e(t('note'))+'"></textarea>'+b+'</div>';
+  if(!store)h+='<div class="card">'+btn(t('wa'),'shareTask()','y')+btn(t('copy'),'copyTask()')+'<input id="lk" readonly value="'+e(taskLink(k.id))+'"></div>';
+  $('app').innerHTML=h;
+}
+function taskAct(type){var id=$('tk').dataset.id;call('taskAct',{id:id,type:type,note:val('no')},function(){say(t('done'));call('data',{},function(r){D=r;task(id)})})}
+function shareTask(){var k=findTask($('tk').dataset.id);window.open('https://wa.me/?text='+encodeURIComponent(k.title+'\n'+k.details+'\n'+t('due')+': '+k.due+'\n'+taskLink(k.id)),'_blank')}
+function copyTask(){$('lk').select();navigator.clipboard.writeText(val('lk')).then(function(){say(t('done'))})}
+function home(){
+  top_();current=null;
+  var keys=['all','new','in_progress','resolved','approved','rejected','overdue','critical','in_review'];
+  var h='<p><b>'+e(D.user.name)+'</b></p>';
+  if(D.user.role==='store')h+=btn('+ '+t('nu'),'issueForm()','y');
+  if(D.user.role==='admin')h+=btn(t('admin'),'manage()','y');
+  if(D.user.role==='kam')h+=btn(t('mgr'),'team()','y');
+  h+=btn(t('tasks')+' ('+D.tasks.filter(function(k){return k.status===(D.user.role==='store'?'open':'done')}).length+')','taskList()');
+  h+=btn('↻','load()')+'<div class="grid">'+keys.map(function(k){return '<div class="card" onclick="filter=\''+k+'\';home()"><b>'+D.issues.filter(function(i){return match(i,k)}).length+'</b>'+e(t(k))+'</div>'}).join('')+'</div>';
+  h+='<input id="q" placeholder="'+e(t('search'))+'" value="'+e(q)+'" oninput="q=this.value;showList()"><div id="list"></div>';
+  $('app').innerHTML=h;showList();
+}
+function match(i,k){return k==='all'||(k==='overdue'?i.overdue:k==='critical'?i.priority==='critical':i.status===k)}
+function showList(){
+  var s=q.toLowerCase();
+  var a=D.issues.filter(function(i){return match(i,filter)&&[i.id,i.shop,i.shopName,i.kam,i.title,cat(i.category)].join(' ').toLowerCase().indexOf(s)>=0});
+  $('list').innerHTML=a.map(function(i){return '<div class="card row" data-id="'+e(i.id)+'" onclick="open_(this.dataset.id)"><small>'+e(i.id)+' · '+e(i.shopName)+'</small><br><b>'+e(i.title)+'</b><br><span class="tag">'+e(t(i.status))+'</span><span class="tag">'+e(t(i.priority))+'</span>'+(i.overdue?'<span class="tag late">'+e(t('overdue'))+'</span>':'')+'</div>'}).join('')||'<div class="card">'+e(t('none'))+'</div>';
+}
+function issueForm(old){
+  old=old||{};
+  $('app').innerHTML=btn(t('back'),'home()')+'<div class="card">'+field('rp',t('reporter'))+select('ca',t('cat'),CATS.map(function(c,n){return [String(n+1),cat(n+1)]}),old.category)
+  +field('ti',t('title'))+'<label>'+e(t('desc'))+'</label><textarea id="de" rows="4"></textarea>'
+  +select('pr',t('pri'),['medium','critical','high','low'].map(function(p){return [p,t(p)]}),old.priority)
+  +(old.id?'':'<label>'+e(t('photo'))+'</label><input id="ph" type="file" accept="image/*" multiple>')
+  +btn(t('send'),old.id?'resubmit()':'create()','y')+'</div>';
+  if(old.id){$('rp').value=old.reporter;$('ti').value=old.title;$('de').value=old.description}
+}
+function values(){return {reporter:val('rp'),category:val('ca'),title:val('ti'),description:val('de'),priority:val('pr')}}
+function shrink(file){return new Promise(function(res,rej){var u=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){var k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.7))};
+  im.onerror=function(){rej(new Error('Invalid photo'))};im.src=u})}
+function create(){
+  var f=Array.prototype.slice.call($('ph').files);if(f.length>3)return say(t('photo'));
+  var v=values();
+  Promise.all(f.map(shrink)).then(function(p){v.photos=p;call('create',v,function(id){say(id+' ✓');load()})}).catch(function(x){say(x.message)});
+}
+function resubmit(){var v=values();v.id=current.issue.id;call('resubmit',v,function(){say(t('done'));load()})}
+function open_(id){call('detail',{id:id},function(r){current=r;detail()})}
+function detail(){
+  var i=current.issue,s=i.status,role=D.user.role,boss=role!=='store',a=['comment'];
+  if(boss&&(s==='new'||s==='reopened'))a.push('review');
+  if(boss&&(s==='in_review'||s==='on_hold'||s==='resolved'))a.push('start');
+  if(boss&&(s==='in_review'||s==='in_progress'))a.push('hold');
+  if(s==='in_review'||s==='in_progress'||s==='reopened')a.push('resolve');
+  if(boss&&s==='resolved')a.push('approve');
+  if(boss&&['new','in_review','in_progress','resolved'].indexOf(s)>=0)a.push('reject');
+  if(role==='admin'&&s==='approved')a.push('reopen');
+  if(s==='new'||s==='rejected')a.push('cancel');
+  var h=btn(t('back'),'load()')+'<div class="card"><small>'+e(i.id)+' · '+e(i.shop)+'</small><h3>'+e(i.title)+'</h3><span class="tag">'+e(t(s))+'</span><span class="tag">'+e(t(i.priority))+'</span><span class="tag">'+e(cat(i.category))+'</span><p>'+e(i.description)+'</p><small>'+e(i.reporter)+' · '+e(new Date(i.created).toLocaleString())+'</small><div id="pics">'+(current.photoCount?'<br>'+btn(t('view'),'photos()'):'')+'</div></div>';
+  h+='<div class="card"><textarea id="no" rows="3" placeholder="'+e(t('note'))+'"></textarea>'+a.map(function(k){return btn(t(k),'act(\''+k+'\')',k==='approve'?'y':(k==='reject'||k==='cancel')?'r':'')}).join('')+(role==='store'&&s==='rejected'?btn(t('resubmit'),'issueForm(current.issue)','y'):'')+'</div>';
+  h+='<div class="card"><b>'+e(t('hist'))+'</b>'+current.history.map(function(x){return '<p><small>'+e(new Date(x.time).toLocaleString())+' · '+e(x.user)+' · '+e(x.action)+'</small><br>'+e(x.note)+'</p>'}).join('')+'</div>';
+  $('app').innerHTML=h;
+}
+function act(k){var id=current.issue.id;call('act',{id:id,type:k,note:val('no')},function(){say(t('done'));open_(id)})}
+function photos(){
+  var id=current.issue.id,n=0;$('pics').innerHTML='';
+  (function next(){if(!current||current.issue.id!==id||n>=current.photoCount)return;call('photo',{id:id,index:n++},function(src){var p=$('pics');if(!p)return;var im=document.createElement('img');im.src=src;p.appendChild(im);next()})})();
+}
+function manage(){
+  var kams=D.users.filter(function(u){return u.role==='kam'&&u.active==='yes'}).map(function(u){return [u.username,u.name]});
+  var h=btn(t('back'),'home()');
+  h+='<div class="card"><b>'+e(t('addKam'))+'</b><br>'+field('kn',t('name'))+field('ku',t('user'))+field('kp',t('pass'),'password')+btn(t('save'),"admin('addKam',{name:val('kn'),username:val('ku'),password:val('kp')})")+'</div>';
+  h+='<div class="card"><b>'+e(t('addShop'))+'</b><br>'+field('sc',t('code'))+field('sn',t('name'))+select('sk','KAM',kams)+field('su',t('user'))+field('sp',t('pass'),'password')+btn(t('save'),"admin('addShop',{code:val('sc'),name:val('sn'),kam:val('sk'),username:val('su'),password:val('sp')})")+'</div>';
+  h+='<div class="card"><b>'+e(t('assign'))+'</b><br>'+select('as',t('code'),D.shops.map(function(s){return [s.code,s.code+' - '+s.name+' ('+s.kam+')']}))+select('ak','KAM',kams)+btn(t('save'),"admin('assign',{code:val('as'),kam:val('ak')})")+'</div>';
+  h+='<div class="card"><b>'+e(t('users'))+'</b><br>'+select('us',t('user'),D.users.map(function(u){return [u.username,u.username+' ('+u.role+(u.active==='yes'?'':', off')+')']}))+field('np',t('newpass'),'password')+btn(t('save'),"admin('setUser',{username:val('us'),password:val('np')})")+btn(t('off'),"admin('setUser',{username:val('us'),active:'no'})",'r')+btn(t('on'),"admin('setUser',{username:val('us'),active:'yes'})")+'</div>';
+  $('app').innerHTML=h;
+}
+function admin(a,d){call(a,d,function(){say(t('done'));call('data',{},function(r){D=r;manage()})})}
+loginView();
+</script></body></html>
