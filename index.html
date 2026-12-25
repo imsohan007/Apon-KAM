@@ -73,6 +73,8 @@ body.in #side{background:linear-gradient(180deg,#123B72,#0a2347)}nav button.on{b
 @media(max-width:600px){.who{display:none}}
 /* simple login */
 .login{max-width:360px;display:block;margin:10vh auto;padding:28px 24px;border-radius:14px;box-shadow:0 4px 18px #123b7214}.login h2{margin-bottom:18px}
+.shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:12px}
+.shopbox{border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;background:#fff}.shopbox:hover{border-color:var(--blue)}.shopbox strong{display:block;margin-bottom:8px;color:var(--blue)}
 </style></head><body>
 <div id="load"></div><aside id="side"><div class="brand"><span class="mark">KAM</span><span><b>KAM Portal</b><small>Retail Operations Management</small></span></div><div id="navSide"></div></aside>
 <header><div class="brand"><span class="mark">KAM</span><span><b>KAM Portal</b><small>Retail Operations Management</small></span></div><div id="top"></div></header>
@@ -120,6 +122,8 @@ function go(p){page=p;nav();window.scrollTo(0,0)}
 addEventListener('resize',function(){if(D)nav()});
 Object.assign(T.en,{shops:'Shop issues',pending:'Pending',openShop:'Select a shop to see its issues'});
 Object.assign(T.bn,{shops:'দোকানভিত্তিক সমস্যা',pending:'বাকি',openShop:'দোকানে চাপলে তার সব সমস্যা দেখাবে'});
+Object.assign(T.en,{myShops:'Assigned shops',probs:'issues'});
+Object.assign(T.bn,{myShops:'দায়িত্বে থাকা দোকান',probs:'টি সমস্যা'});
 var loginType='store';
 var lang='bn',token='',D=null,filter='all',q='',busy=false,current=null;
 function t(k){return T[lang][k]||k}
@@ -219,6 +223,11 @@ function home(){
   var action=D.user.role==='store'?btn('+ '+t('nu'),'issueForm()','y'):btn('+ '+t('newTask'),'taskForm()','y');
   var h='<div class="hero"><div><b>'+e(t('welcome'))+', '+e(D.user.name)+'</b><small>'+e(t(D.user.role+'_r'))+' · '+e(new Date().toLocaleDateString(lang==='bn'?'bn-BD':'en-GB',{day:'numeric',month:'long',year:'numeric'}))+'</small></div>'+action+'</div>';
   h+='<div class="grid">'+K.map(function(k){return '<div class="card'+(filter===k[0]?' on':'')+'" style="--c:'+k[1]+'" onclick="filter=\''+k[0]+'\';home()"><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="'+k[2]+'"/></svg></div><b>'+num(k[0])+'</b><span>'+e(t(k[0]))+'</span></div>'}).join('')+'</div>';
+  if(D.user.role!=='store'){
+    h+='<div class="card"><b>'+e(t('myShops'))+': '+D.myShops.length+'</b><div class="shopgrid">'+D.myShops.map(function(s){
+      var a=D.issues.filter(function(i){return i.shop===s.code}),open=a.filter(pending).length;
+      return '<div class="shopbox" data-code="'+e(s.code)+'" onclick="shopView(this.dataset.code)"><strong>'+e(s.name)+'</strong><span class="tag'+(a.length?' s-in_progress':'')+'">'+a.length+' '+e(t('probs'))+'</span><span class="tag'+(open?' late':'')+'">'+e(t('pending'))+': '+open+'</span></div>'}).join('')+'</div></div>';
+  }
   if(D.issues.length){
     var at=0,parts=[],legend='';
     K.slice(1,7).concat([['on_hold','#64748b'],['reopened','#0d9488'],['cancelled','#94a3b8']]).forEach(function(k){var n=D.issues.filter(function(i){return i.status===k[0]}).length;if(!n)return;var to=at+360*n/D.issues.length;parts.push(k[1]+' '+at+'deg '+to+'deg');at=to;legend+='<div><i style="background:'+k[1]+'"></i>'+e(t(k[0]))+' ('+n+')</div>'});
