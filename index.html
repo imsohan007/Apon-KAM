@@ -344,4 +344,28 @@ function addTask(){
       function(){sent++;next(n+1)},
       function(){failed.push(list[n].name);next(n+1)});
   })(0);
-}</script></body></html>
+}
+// ===== ছবির প্রিভিউ =====
+function zoom(src){
+  var o=document.createElement('div');
+  o.style.cssText='position:fixed;inset:0;background:#000d;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out';
+  var im=document.createElement('img');im.src=src;
+  im.style.cssText='max-width:100%;max-height:100%;margin:0';
+  o.appendChild(im);o.onclick=function(){o.remove()};
+  document.body.appendChild(o);
+}
+function photos(){
+  var id=current.issue.id,count=current.photoCount,box=$('pics'),n=0;
+  box.innerHTML='';box.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-top:8px';
+  (function next(){
+    if(!current||current.issue.id!==id||!box.isConnected||n>=count)return;
+    call('photo',{id:id,index:n++},function(src){
+      var im=document.createElement('img');im.src=src;im.alt='photo';
+      im.style.cssText='width:110px;height:110px;object-fit:cover;cursor:zoom-in';
+      im.onclick=function(){zoom(src)};
+      box.appendChild(im);next();
+    });
+  })();
+}
+var showDetail=detail;
+detail=function(){showDetail();if(current.photoCount)photos()};</script></body></html>
