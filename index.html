@@ -301,4 +301,47 @@ function manage(){
 }
 function admin(a,d){call(a,d,function(){say(t('done'));call('data',{},function(r){D=r;manage()})})}
 token=kept();loginView();if(token)load();
-</script></body></html>
+
+// ===== সব দোকান বা একটি দোকানে টাস্ক =====
+function call(a,d,ok,fail){
+  if(busy)return;busy=true;$('load').style.display='block';
+  var end=function(){busy=false;$('load').style.display='none'};
+  if(API_URL.indexOf('https://')!==0){end();say('index.html ফাইলে API_URL বসানো হয়নি');return}
+  fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:a,token:token,data:d})})
+  .then(function(r){return r.json()})
+  .then(function(x){end();
+    if(x.ok)return ok(x.result);
+    if(x.error.indexOf('SESSION')>=0)logout();else if(fail)fail();else say(x.error.replace(/^Error: /,''))})
+  .catch(function(){end();if(fail)fail();else say('সার্ভারে সংযোগ হয়নি। API_URL ও Deploy সেটিং দেখুন')});
+}
+function taskForm(){
+  var all=[['*',(lang==='bn'?'সব দোকান':'All shops')+' ('+D.myShops.length+')']];
+  var shops=D.myShops.map(function(s){return [s.code,s.code+' - '+s.name]});
+  $('app').innerHTML=btn(t('back'),'taskList()')+'<div class="card">'+select('ts',t('shop'),all.concat(shops),shops.length?shops[0][0]:'*')+field('tt',t('ttitle'))+'<label>'+e(t('details'))+'</label><textarea id="td" rows="4"></textarea>'+field('tu',t('due'),'date')+btn(t('send'),'addTask()','y')+'</div>';
+}
+function addTask(){
+  if(busy)return;
+  var to=val('ts'),title=val('tt'),details=val('td'),due=val('tu'),bn=lang==='bn';
+  if(to!=='*'){
+    call('addTask',{shop:to,title:title,details:details,due:due},function(id){call('data',{},function(r){D=r;task(id)})});
+    return;
+  }
+  var list=D.myShops.slice(),failed=[],sent=0;
+  if(!list.length)return;
+  if(!title.trim()||!due)return say(bn?'কাজের নাম ও শেষ তারিখ দিন':'Enter the task and last date');
+  if(!confirm((bn?'মোট দোকান: ':'Total shops: ')+list.length+'\n'+(bn?'সবাইকে এই কাজ পাঠাবেন?':'Send this task to all of them?')))return;
+  $('app').innerHTML='<div class="card" id="prog"></div>';
+  (function next(n){
+    if(n>=list.length){
+      var msg=(bn?'পাঠানো হয়েছে: ':'Sent: ')+sent+'/'+list.length;
+      if(failed.length)msg+='\n'+(bn?'নিশ্চিত হওয়া যায়নি (আবার পাঠানোর আগে তালিকা দেখে নিন): ':'Not confirmed (check the list before resending): ')+failed.join(', ');
+      alert(msg);
+      call('data',{},function(r){D=r;taskList()});
+      return;
+    }
+    var p=$('prog');if(p)p.textContent=(bn?'পাঠানো হচ্ছে… ':'Sending… ')+(n+1)+'/'+list.length;
+    call('addTask',{shop:list[n].code,title:title,details:details,due:due},
+      function(){sent++;next(n+1)},
+      function(){failed.push(list[n].name);next(n+1)});
+  })(0);
+}</script></body></html>
