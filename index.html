@@ -32,6 +32,7 @@ Object.assign(T.en,{mgr:'Shop managers',newShop:'Add new shop and manager',newMg
 Object.assign(T.bn,{mgr:'দোকান ম্যানেজার',newShop:'নতুন দোকান ও ম্যানেজার যোগ করুন',newMgr:'পুরোনো দোকানে নতুন ম্যানেজার',mname:'ম্যানেজারের নাম',smTab:'দোকান ম্যানেজার',kamTab:'KAM / অ্যাডমিন',oldOff:'আগের ম্যানেজারের লগইন বন্ধ হয়ে যাবে'});
 Object.assign(T.en,{chpw:'Change password',curpw:'Current password',pw2:'Type the new password again',mismatch:'The two new passwords do not match'});
 Object.assign(T.bn,{chpw:'পাসওয়ার্ড বদলান',curpw:'বর্তমান পাসওয়ার্ড',pw2:'নতুন পাসওয়ার্ড আবার লিখুন',mismatch:'নতুন পাসওয়ার্ড দুটো মিলছে না'});
+T.en.sname='Shop name';T.bn.sname='দোকানের নাম';
 var loginType='store';
 var lang='bn',token='',D=null,filter='all',q='',busy=false,current=null;
 function t(k){return T[lang][k]||k}
@@ -71,7 +72,7 @@ function changePw(){
 }
 function team(){
   var h=btn(t('back'),'home()');
-  h+='<div class="card"><b>'+e(t('newShop'))+'</b><br>'+field('sc',t('code'))+field('sn',t('name'))+field('su',t('user'))+field('sp',t('pass'),'password')+btn(t('save'),"teamSave('addShop',{code:val('sc'),name:val('sn'),username:val('su'),password:val('sp')})",'y')+'</div>';
+  h+='<div class="card"><b>'+e(t('newShop'))+'</b><br>'+field('sn',t('sname'))+field('sm',t('mname'))+field('su',t('user'))+field('sp',t('pass'),'password')+btn(t('save'),"teamSave('addShop',{name:val('sn'),manager:val('sm'),username:val('su'),password:val('sp')})",'y')+'</div>';
   h+='<div class="card"><b>'+e(t('newMgr'))+'</b><br><small>'+e(t('oldOff'))+'</small><br>'+select('ms',t('shop'),D.myShops.map(function(s){return [s.code,s.code+' - '+s.name+(s.manager?' ('+s.manager+')':'')]}))+field('mn',t('mname'))+field('mu',t('user'))+field('mp',t('pass'),'password')+btn(t('save'),"teamSave('addManager',{shop:val('ms'),name:val('mn'),username:val('mu'),password:val('mp')})")+'</div>';
   $('app').innerHTML=h;
 }
@@ -167,7 +168,7 @@ function manage(){
   var kams=D.users.filter(function(u){return u.role==='kam'&&u.active==='yes'}).map(function(u){return [u.username,u.name]});
   var h=btn(t('back'),'home()');
   h+='<div class="card"><b>'+e(t('addKam'))+'</b><br>'+field('kn',t('name'))+field('ku',t('user'))+field('kp',t('pass'),'password')+btn(t('save'),"admin('addKam',{name:val('kn'),username:val('ku'),password:val('kp')})")+'</div>';
-  h+='<div class="card"><b>'+e(t('addShop'))+'</b><br>'+field('sc',t('code'))+field('sn',t('name'))+select('sk','KAM',kams)+field('su',t('user'))+field('sp',t('pass'),'password')+btn(t('save'),"admin('addShop',{code:val('sc'),name:val('sn'),kam:val('sk'),username:val('su'),password:val('sp')})")+'</div>';
+  h+='<div class="card"><b>'+e(t('addShop'))+'</b><br>'+field('sn',t('sname'))+field('sm',t('mname'))+select('sk','KAM',kams)+field('su',t('user'))+field('sp',t('pass'),'password')+btn(t('save'),"admin('addShop',{name:val('sn'),manager:val('sm'),kam:val('sk'),username:val('su'),password:val('sp')})")+'</div>';
   h+='<div class="card"><b>'+e(t('assign'))+'</b><br>'+select('as',t('code'),D.shops.map(function(s){return [s.code,s.code+' - '+s.name+' ('+s.kam+')']}))+select('ak','KAM',kams)+btn(t('save'),"admin('assign',{code:val('as'),kam:val('ak')})")+'</div>';
   h+='<div class="card"><b>'+e(t('users'))+'</b><br>'+select('us',t('user'),D.users.map(function(u){return [u.username,u.username+' ('+u.role+(u.active==='yes'?'':', off')+')']}))+field('np',t('newpass'),'password')+btn(t('save'),"admin('setUser',{username:val('us'),password:val('np')})")+btn(t('off'),"admin('setUser',{username:val('us'),active:'no'})",'r')+btn(t('on'),"admin('setUser',{username:val('us'),active:'yes'})")+'</div>';
   $('app').innerHTML=h;
